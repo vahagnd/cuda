@@ -89,3 +89,7 @@ make_tickets.py
 
 # Ռեվյուի փաթեթ — ժամանակավոր
 REVIEW_PACKET.md
+
+# Տպելու պատրաստ տոմսեր
+tickets_ready.md
+make_ready.py

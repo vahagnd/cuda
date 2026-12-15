@@ -194,7 +194,7 @@ cuda device sm warp lane block thread
 | | Scope | Format | Marks |
 |---|---|---|---|
 | **[Midterm](MIDTERM.md)** (YSU) | Day 8 – Day 15 | 30 tickets: 2 theory topics + 1 practical task | 4 units |
-| **[Final](FINAL.md)** (RAU & YSU) | Day 1 – Day 15 | 2 theory questions + defence of the independent assignment | 100 points (RAU) · 9 units (YSU) |
+| **[Final](FINAL.md)** (RAU & YSU) | Day 1 – Day 15 | RAU: 2 theory questions + defence of the independent assignment · YSU: 2 theory questions + 1 practical problem (independent assignment defended and graded separately) | 100 points (RAU) · 9 units (YSU) |
 
 The full question lists, the independent-assignment list and the per-part marking are in those two files — they are the single source of truth, not this page.
 
