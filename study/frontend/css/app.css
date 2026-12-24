@@ -1,0 +1,502 @@
+/* CUDA Study: plain CSS, no external fonts or libraries. */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef0f3;
+  --text: #1b1d21;
+  --text-2: #5d636e;
+  --border: #dde0e5;
+  --accent: #2f6fde;
+  --accent-soft: #e3ecfb;
+  --done: #2e8b57;
+  /* Videos from outside the main channels (YouTube), LeetCode's Medium pills. */
+  --other: #b7791f;
+  --code-bg: #f6f8fa;
+  --code-comment: #5f6b7a;
+  --code-keyword: #a3269b;
+  --code-special: #0b6a8f;
+  --code-string: #1b7340;
+  --code-number: #a5500b;
+  --code-name: #2456b8;
+  --radius: 8px;
+  --split: 50%;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171b;
+    --surface: #1d2025;
+    --surface-2: #262a30;
+    --text: #e6e8eb;
+    --text-2: #9aa1ac;
+    --border: #2f343b;
+    --accent: #6c9cf0;
+    --accent-soft: #233350;
+    --done: #5cc98c;
+    --other: #e3a548;
+    --code-bg: #14171b;
+    --code-comment: #8b95a3;
+    --code-keyword: #d79bf0;
+    --code-special: #6cc7e6;
+    --code-string: #8fd6a4;
+    --code-number: #f0ae74;
+    --code-name: #8db5fb;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* Components that set their own display still hide with the hidden attribute. */
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button, select { font: inherit; color: inherit; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.brand span { color: var(--accent); }
+
+.lesson-progress {
+  color: var(--text-2);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.topbar .icon-button { margin-left: auto; }
+
+/* View tabs (every page): "Lessons" | "Mock Exam". Each tab follows the current day. The active one
+   carries aria-current="page" and is underlined on the top bar's bottom border. */
+.tabs {
+  display: flex;
+  flex-shrink: 0;
+  align-self: stretch;
+  margin: -8px 0 -9px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-2);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tab:hover { background: var(--surface-2); color: var(--text); }
+.tab[draggable="true"] { user-select: none; -webkit-user-drag: element; }
+/* The tab being dragged leaves a faint gap where it will land. */
+.tab.dragging { opacity: 0.35; background: var(--surface-2); }
+.tab[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); }
+.tab[aria-current="page"]:hover { background: none; }
+
+
+select {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.icon-button, .toggle, .help-dialog button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled), .toggle:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.4; cursor: default; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* A text button that is on or off (aria-pressed). */
+.toggle { font-size: 0.8rem; font-weight: 700; }
+.toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- Workspace: two panels and a divider ---------- */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, var(--split)) 6px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.divider {
+  cursor: col-resize;
+  background: var(--border);
+  touch-action: none;
+}
+
+.divider:hover, .divider.dragging { background: var(--accent); }
+
+/* Handle between the video and the list under it. */
+.row-divider {
+  flex: 0 0 auto;
+  height: 6px;
+  cursor: row-resize;
+  background: var(--border);
+  touch-action: none;
+}
+
+.row-divider:hover, .row-divider.dragging { background: var(--accent); }
+body.row-resizing { cursor: row-resize; user-select: none; }
+
+body.resizing { cursor: col-resize; user-select: none; }
+/* Keep the video, the frame and the document from swallowing pointer events while dragging. */
+body.resizing .video-stage, body.resizing .document-scroll,
+body.row-resizing .video-stage, body.row-resizing .document-scroll { pointer-events: none; }
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ---------- Video panel ---------- */
+
+.video-frame {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+}
+
+/* The stage is 16:9 from the panel width, or the height chosen with the handle (layout.js sets --video-height). */
+.video-stage {
+  position: relative;
+  width: 100%;
+  max-height: 58dvh;
+  aspect-ratio: 16 / 9;
+}
+
+.video-frame.sized .video-stage { height: var(--video-height); max-height: none; aspect-ratio: auto; }
+
+/* YouTube's player (youtube.js) fills the stage, with its own controls, captions, settings and full screen. */
+.youtube-box { position: absolute; inset: 0; }
+.youtube-box iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* Shown over the stage while the lesson has no videos, or when the player fails. */
+.video-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  color: #b9bec7;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+
+/* Video choice: a select in the bar under the video, with a watched toggle for the current video. */
+.video-picker { flex: 1; min-width: 0; display: flex; }
+.video-picker select { flex: 1; min-width: 0; font-weight: 600; text-overflow: ellipsis; }
+.video-picker select.other-channel { border-color: var(--other); box-shadow: inset 3px 0 0 var(--other); color: var(--other); }
+.video-picker option { color: var(--text); }
+.video-picker option.other-channel { color: var(--other); }
+.watched-button { color: var(--text-2); font-weight: 700; }
+.watched-button[aria-pressed="true"] { color: var(--done); border-color: var(--done); }
+.sync-button { color: var(--text-2); }
+.sync-button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+.list-toggle { font-size: 1rem; }
+.list-toggle[aria-expanded="false"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Day list hidden (☰ or L): the video takes the whole left panel above the video bar. */
+.video-panel.list-hidden .lesson-nav,
+.video-panel.list-hidden .row-divider { display: none; }
+.video-panel.list-hidden .video-frame { flex: 1; min-height: 0; }
+.video-panel.list-hidden .video-stage { flex: 1; min-height: 0; height: auto; max-height: none; aspect-ratio: auto; }
+
+/* ---------- Day list (left panel, under the video) ---------- */
+
+.lesson-nav { flex: 1; min-height: 0; overflow-y: auto; }
+
+/* The list of days (or chapters, on the other pages). */
+.lesson-list {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.lesson-list .item {
+  display: grid;
+  grid-template-columns: 2.8em 1fr auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lesson-list .item:hover:not(:disabled) { background: var(--surface-2); }
+.lesson-list .current .item { background: var(--accent-soft); font-weight: 600; }
+.lesson-list .number { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.lesson-list .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lesson-list .meta { color: var(--text-2); font-size: 0.8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lesson-list .meta.done { color: var(--done); font-weight: 700; }
+/* Some videos of the day are from outside the main channels; a ✓ stays green once all are watched. */
+.lesson-list .meta.other:not(.done) { color: var(--other); font-weight: 700; }
+.lesson-list .lesson-list-status { padding: 8px; color: var(--text-2); }
+/* A new group (e.g. a new day number) starts with a thin line above it. */
+.lesson-list .first-part:not(:first-child) { margin-top: 3px; padding-top: 3px; border-top: 1px solid var(--border); }
+
+
+
+/* ---------- Left panel tabs: Video | Code | Animations ---------- */
+
+.side-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.side-tab {
+  padding: 7px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.side-tab:hover { background: var(--surface-2); color: var(--text); }
+.side-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+
+/* The bar's controls for the open tab. */
+.tools { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; }
+a.icon-button { display: grid; place-items: center; color: inherit; text-decoration: none; }
+
+/* Code and animations need more height than 16:9, unless the student chose a height. */
+.video-panel:not([data-tab="video"]) .video-frame:not(.sized) .video-stage { height: 62dvh; max-height: none; aspect-ratio: auto; }
+
+.code-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  margin: 0;
+  overflow: auto;
+  background: var(--code-bg);
+  color: var(--text);
+}
+
+.code-view code { flex: 1; padding: 12px 14px; }
+
+.line-numbers {
+  position: sticky;
+  left: 0;
+  padding: 12px 8px 12px 12px;
+  border-right: 1px solid var(--border);
+  background: var(--code-bg);
+  color: var(--text-2);
+  text-align: right;
+  user-select: none;
+}
+
+.animation-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0d1117; }
+
+/* A reference document has no video, code or animation: only the list is shown. */
+.video-panel.no-media :is(.side-tabs, .video-frame, .video-bar, .row-divider) { display: none; }
+.video-panel.no-media .lesson-nav { display: block; }
+
+/* ---------- Code (in the document and the Code tab) ---------- */
+
+.code, .document code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.code { font-size: 0.84rem; line-height: 1.5; tab-size: 4; }
+
+/* Pygments' token classes. */
+.code :is(.c, .c1, .cm, .ch, .cs) { color: var(--code-comment); font-style: italic; }
+.code :is(.k, .kc, .kd, .kn, .kr, .kt, .ow) { color: var(--code-keyword); }
+.code :is(.cp, .cpf, .kp, .nb, .bp) { color: var(--code-special); }
+.code :is(.s, .s1, .s2, .sa, .sc, .se, .si) { color: var(--code-string); }
+.code :is(.m, .mb, .mf, .mh, .mi, .mo, .il) { color: var(--code-number); }
+.code :is(.nf, .nc, .fm) { color: var(--code-name); }
+
+/* ---------- Document panel ---------- */
+
+.document-panel .bar { border-bottom: 0; }
+
+.document-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--surface);
+  outline: none;
+}
+
+.document {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 22px 30px 45vh;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.document h1 { margin: 0 0 16px; font-size: 1.7rem; line-height: 1.25; }
+.document h2 { margin: 0 0 12px; padding-top: 26px; border-top: 1px solid var(--border); font-size: 1.32rem; line-height: 1.3; }
+.document h3 { margin: 24px 0 8px; font-size: 1.1rem; }
+.document h4 { margin: 20px 0 6px; font-size: 1rem; }
+.document p, .document ul, .document ol, .document blockquote { margin: 0 0 14px; }
+.document ul, .document ol { padding-left: 1.6em; }
+.document li { margin: 4px 0; }
+.document a { color: var(--accent); }
+.document a.dead-link { color: inherit; text-decoration: underline dotted; cursor: help; }
+.document hr { margin: 24px 0; border: 0; border-top: 1px solid var(--border); }
+.document blockquote { padding: 2px 14px; border-left: 3px solid var(--accent); color: var(--text-2); }
+.document summary { margin: 10px 0; cursor: pointer; font-weight: 600; }
+.document code { padding: 0.12em 0.35em; border-radius: 4px; background: var(--surface-2); font-size: 0.87em; }
+
+.document pre.code {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+}
+
+.document pre.code code { padding: 0; background: none; font-size: inherit; }
+
+/* The diagrams are drawn for a dark page; a few have no background of their own. */
+.document img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: var(--radius); background: #0d1117; }
+
+.table-scroll { margin: 0 0 16px; overflow-x: auto; }
+.document table { border-collapse: collapse; font-size: 0.92em; line-height: 1.45; }
+.document th, .document td { padding: 6px 10px; border: 1px solid var(--border); vertical-align: top; }
+.document th { background: var(--surface-2); text-align: left; }
+.document-empty { color: var(--text-2); }
+
+.section-counter { min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.section-picker { margin-left: auto; min-width: 0; }
+.section-picker select { max-width: 100%; }
+
+/* ---------- Help dialog ---------- */
+
+.help-dialog {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  padding: 18px 22px;
+}
+
+.help-dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+.help-dialog h2 { margin: 0 0 12px; font-size: 1.05rem; }
+.help-dialog .help-note { margin: 0 0 10px; color: var(--text-2); font-size: 0.9rem; line-height: 1.5; }
+.help-dialog td { padding: 4px 14px 4px 0; }
+.help-dialog form { margin-top: 14px; text-align: right; }
+
+/* In-app confirm dialog (dialog.js), instead of the browser's confirm() box. */
+.confirm-dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 20px 22px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.28);
+}
+
+.confirm-dialog[open] { animation: dialog-in 0.14s ease-out; }
+.confirm-dialog::backdrop { background: rgb(0 0 0 / 0.45); backdrop-filter: blur(2px); }
+.confirm-dialog h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.confirm-message { margin: 0; color: var(--text-2); font-size: 0.93rem; line-height: 1.5; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.confirm-actions .icon-button { height: 34px; padding: 0 14px; font-weight: 600; }
+.icon-button.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+.icon-button.danger { border-color: #c53030; background: #c53030; color: #fff; }
+.icon-button.danger:hover:not(:disabled) { border-color: #c53030; filter: brightness(1.1); }
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog[open] { animation: none; }
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
+/* ---------- Narrow screens: stack the panels ---------- */
+
+@media (max-width: 900px) {
+  .workspace {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .divider { display: none; }
+  .lesson-nav { flex: none; max-height: 40vh; }
+  .video-panel.list-hidden .video-stage { flex: none; max-height: 58dvh; aspect-ratio: 16 / 9; }
+  .document-panel { height: 100dvh; }
+}

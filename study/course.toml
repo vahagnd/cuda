@@ -1,0 +1,25 @@
+# Settings this app was generated from (study-app skill). The app was customized afterwards: see CLAUDE.md before
+# regenerating.
+
+[app]
+title = "CUDA Study"
+brand = "CUDA"
+package = "cuda-study"
+description = "Local study UI for the CUDA course: videos, code and animations on the left, the lesson on the right"
+storage_prefix = "cuda"
+port = 8003
+course_dir = "."
+lesson_word = "day"
+
+[modules]
+navigation = "lesson-list"
+player = "youtube"
+lessons = "custom"
+powerpoint = false
+captions = false
+slide_matching = false
+exam = true
+leetcode = false
+
+[youtube]
+main_channels = []

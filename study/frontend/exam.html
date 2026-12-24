@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock Exam · CUDA Study</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6fde'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/exam.css">
+  <script type="module" src="js/exam.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand"><a href="/" title="Back to the lessons">CUDA <span>Study</span></a></h1>
+    <nav class="tabs" aria-label="Views">
+      <a id="lessons-tab" class="tab" href="/" title="This day's lesson">Lessons</a>
+      <a id="exam-tab" class="tab" href="exam.html" aria-current="page">Mock Exam</a>
+    </nav>
+    <span id="exam-score" class="lesson-progress"></span>
+    <button id="help-button" class="icon-button" type="button" title="How it works (?)" aria-label="How it works">?</button>
+  </header>
+
+  <main class="exam-layout">
+    <nav class="exam-nav" aria-label="Chapters">
+      <ol id="chapter-list" class="lesson-list"><li class="lesson-list-status">Loading chapters…</li></ol>
+    </nav>
+
+    <section id="exam-main" class="exam-main" aria-live="polite">
+      <div class="exam-sheet">
+        <header class="chapter-head">
+          <div>
+            <h2 id="chapter-title" class="chapter-title"></h2>
+            <p id="chapter-meta" class="chapter-meta"></p>
+          </div>
+          <div class="chapter-actions">
+            <button id="reset-chapter" class="icon-button" type="button" title="Clear your answers in this chapter">Reset chapter</button>
+          </div>
+        </header>
+
+        <ol id="question-list" class="question-list"></ol>
+
+        <nav class="chapter-steps" aria-label="Chapter steps">
+          <button id="prev-chapter" class="icon-button" type="button">◀ <span></span></button>
+          <button id="next-chapter" class="icon-button" type="button"><span></span> ▶</button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="help-dialog" class="help-dialog">
+    <h2>Mock Exam</h2>
+    <p class="help-note">The 40 theory questions of the Final Exam (FINAL.md), under the day each one belongs to. The questions are the course's own; the model answers were written for this app from the course's documents. No timer: answer at your own pace.</p>
+    <ul class="help-list">
+      <li>Write your answer (on paper, or in the box), then show the model answer and mark yourself:
+        <em>Got it</em> or <em>Missed it</em>.</li>
+      <li>The link next to a question (e.g. <strong>Occupancy ↗</strong>) opens that section of the lesson in a
+        separate browser tab.</li>
+      <li>The score counts the answers you marked <em>Got it</em>. Answers are kept in
+        this browser; <em>Try again</em> or <em>Reset chapter</em> clears them.</li>
+    </ul>
+    <table>
+      <tbody>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next chapter</td></tr>
+        <tr><td><kbd>?</kbd></td><td>This help</td></tr>
+      </tbody>
+    </table>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </dialog>
+</body>
+</html>

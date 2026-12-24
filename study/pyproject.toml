@@ -1,0 +1,92 @@
+[project]
+name = "cuda-study"
+version = "0.1.0"
+description = "Local study UI for the CUDA course: videos, code and animations on the left, the lesson on the right"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "markdown-it-py[linkify]>=3.0",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "pygments>=2.18",
+    "uvicorn[standard]>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+]
+test = [
+    "pytest>=9.0.3",
+    "httpx2>=2.18",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "test"]
+
+[tool.ruff]
+exclude = [
+    ".git",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    "__pypackages__",
+    "frontend",
+]
+
+line-length = 120
+indent-width = 4
+target-version = "py313"
+
+[tool.ruff.lint]
+# Every rule on, docstrings (D) included and checked against the numpy convention below.
+select = ["ALL"]
+# COM812 conflicts with the formatter. CPY001 (copyright header in every file) is not part of the house style.
+ignore = ["COM812", "CPY001"]
+
+fixable = ["ALL"]
+unfixable = []
+
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+# The app uses a flat (non-package) layout, so no __init__ is required at the app root.
+"backend/*" = ["INP001"]
+"tests/*" = ["S", "D", "INP001", "PLR2004", "ARG002", "RUF003", "ERA001", "ANN", "RUF002"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-format = false
+docstring-code-line-length = "dynamic"
+
+[tool.pytest.ini_options]
+norecursedirs = ["*.egg", ".eggs", "dist", "build", ".git", "__pycache__", "frontend", ".venv"]
+testpaths = ["tests"]
+# Flat app: make backend/ importable as top-level modules.
+pythonpath = ["backend"]
+addopts = [
+  "-v",
+  "--strict-markers",
+  "--tb=short",
+  "--durations=10",
+]
+
+# One marker per test group.
+markers = [
+    "course",
+    "catalog",
+    "lessons",
+    "media",
+    "documents",
+    "content",
+    "app",
+    "youtube",
+    "exam",
+]

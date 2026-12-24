@@ -1,0 +1,14 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+
+# Virtual environments
+.venv
+.env
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
+
+# MacOS files
+.DS_Store

@@ -1,0 +1,191 @@
+/* Mock Exam page (exam.html), on top of app.css. */
+
+:root {
+  --wrong: #c53030;
+  --done-soft: #e4f4ea;
+  --wrong-soft: #fbe7e7;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wrong: #f07a7a;
+    --done-soft: #1c3427;
+    --wrong-soft: #3b2225;
+  }
+}
+
+.brand a { color: inherit; text-decoration: none; }
+
+/* ---------- Layout: chapter list | questions ---------- */
+
+.exam-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 310px) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.exam-nav {
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+/* A chapter's score: "3 / 5" while answering; bold once all are answered; green when all are right. */
+.lesson-list .meta.finished { color: var(--text); font-weight: 700; }
+
+.exam-main { min-height: 0; overflow-y: auto; }
+
+.exam-sheet {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 22px 24px 48px;
+}
+
+.chapter-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.chapter-title { margin: 0; font-size: 1.3rem; line-height: 1.3; }
+.chapter-meta { margin: 4px 0 0; color: var(--text-2); font-size: 0.9rem; }
+.chapter-actions { display: flex; flex-shrink: 0; gap: 8px; }
+
+/* ---------- Question cards ---------- */
+
+.question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.question.correct { box-shadow: inset 4px 0 0 var(--done); }
+.question.wrong { box-shadow: inset 4px 0 0 var(--wrong); }
+
+.q-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--text-2);
+  font-size: 0.85rem;
+}
+
+.q-number { color: var(--text); font-weight: 700; }
+.q-kind { padding: 1px 8px; border-radius: 999px; background: var(--surface-2); }
+.q-section { color: var(--accent); text-decoration: none; }
+.q-section:hover { text-decoration: underline; }
+.q-result { margin-left: auto; font-weight: 700; }
+.q-result.correct { color: var(--done); }
+.q-result.wrong { color: var(--wrong); }
+
+/* Text from the question bank (markup.js). */
+.markup { line-height: 1.55; overflow-wrap: anywhere; }
+.markup p, .markup ul, .markup ol, .markup pre { margin: 0 0 0.6em; }
+.markup > :last-child { margin-bottom: 0; }
+.markup ul, .markup ol { padding-left: 1.4em; }
+.markup code { font-family: var(--mono); font-size: 0.9em; }
+.markup :not(pre) > code { padding: 1px 5px; border-radius: 4px; background: var(--surface-2); }
+.markup pre {
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: normal;
+}
+.markup sup, .markup sub { line-height: 0; }
+.q-text { font-size: 1rem; }
+
+/* Multiple choice. */
+.options { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+.option {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover:not(:disabled) { border-color: var(--accent); }
+.option:disabled { opacity: 1; cursor: default; }
+.option:disabled:not(.right, .chosen) { color: var(--text-2); }
+.option .letter { color: var(--text-2); font-weight: 700; }
+.option.right { border-color: var(--done); background: var(--done-soft); }
+.option.wrong-choice { border-color: var(--wrong); background: var(--wrong-soft); }
+
+.feedback, .model-answer {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.feedback.correct { box-shadow: inset 3px 0 0 var(--done); }
+.feedback.wrong { box-shadow: inset 3px 0 0 var(--wrong); }
+.model-answer { box-shadow: inset 3px 0 0 var(--accent); }
+.model-answer .markup pre { background: var(--surface); }
+.feedback .markup pre { background: var(--surface); }
+.feedback-title { margin: 0 0 6px; font-weight: 700; }
+
+/* Written answers. */
+.answer-box {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: inherit;
+  font: 0.92rem/1.45 var(--mono);
+  resize: vertical;
+}
+
+.answer-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.q-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.q-actions .push-right { margin-left: auto; }
+.self-mark-label { color: var(--text-2); font-size: 0.9rem; }
+.mark.good[aria-pressed="true"] { border-color: var(--done); background: var(--done-soft); color: var(--done); font-weight: 700; }
+.mark.bad[aria-pressed="true"] { border-color: var(--wrong); background: var(--wrong-soft); color: var(--wrong); font-weight: 700; }
+
+/* ---------- Previous / next chapter ---------- */
+
+.chapter-steps { display: flex; gap: 12px; margin-top: 24px; }
+.chapter-steps button { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#next-chapter { margin-left: auto; }
+
+.help-list { margin: 0 0 12px; padding-left: 1.2em; font-size: 0.92rem; line-height: 1.5; }
+.help-dialog { max-width: 560px; }
+
+/* ---------- Narrow screens: list above the questions ---------- */
+
+@media (max-width: 900px) {
+  .exam-layout { display: block; overflow-y: auto; }
+  .exam-nav { max-height: 32vh; border-right: 0; border-bottom: 1px solid var(--border); }
+  .exam-main { overflow: visible; }
+  .exam-sheet { padding: 16px 14px 40px; }
+  .chapter-head { flex-direction: column; }
+}

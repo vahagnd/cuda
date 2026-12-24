@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CUDA Study</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6fde'/%3E%3Cpath d='M12 9v14l11-7z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">CUDA <span>Study</span></h1>
+    <nav class="tabs" aria-label="Views">
+      <a id="lessons-tab" class="tab" href="/" aria-current="page">Lessons</a>
+      <a id="exam-tab" class="tab" href="exam.html" title="Theory questions of this day">Mock Exam</a>
+    </nav>
+    <span id="lesson-progress" class="lesson-progress"></span>
+    <button id="help-button" class="icon-button" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+  </header>
+
+  <main id="workspace" class="workspace">
+    <section class="panel video-panel" aria-label="Video, code and animations">
+      <div class="side-tabs" role="tablist" aria-label="Left panel">
+        <button id="side-video" class="side-tab" type="button" role="tab" aria-selected="true">Video</button>
+        <button id="side-code" class="side-tab" type="button" role="tab" aria-selected="false">Code</button>
+        <button id="side-animations" class="side-tab" type="button" role="tab" aria-selected="false">Animations</button>
+      </div>
+      <div id="video-frame" class="video-frame">
+        <div id="video-stage" class="video-stage">
+          <div id="youtube-box" class="youtube-box" hidden></div>
+          <div id="video-empty" class="video-empty" hidden></div>
+          <pre id="code-view" class="code-view code" tabindex="0" aria-label="Source code" hidden></pre>
+          <iframe id="animation-frame" class="animation-frame" title="Interactive animation" sandbox="allow-scripts" hidden></iframe>
+        </div>
+      </div>
+      <div class="bar video-bar">
+        <div id="video-tools" class="tools">
+        <button id="prev-video" class="icon-button" type="button" title="Previous video (Shift+←)" aria-label="Previous video">◀</button>
+        <label class="video-picker">
+          <span class="visually-hidden">Video</span>
+          <select id="video-select" disabled></select>
+        </label>
+        <button id="watched-toggle" class="icon-button watched-button" type="button" aria-pressed="false" disabled>✓</button>
+        <button id="next-video" class="icon-button" type="button" title="Next video (Shift+→)" aria-label="Next video">▶</button>
+        <button id="sync-toggle" class="icon-button sync-button" type="button" aria-pressed="true" aria-label="Section sync">⇄</button>
+        </div>
+        <div id="code-tools" class="tools" hidden>
+          <label class="video-picker">
+            <span class="visually-hidden">Source file</span>
+            <select id="code-select"></select>
+          </label>
+          <button id="code-copy" class="icon-button" type="button" title="Copy the whole file">Copy</button>
+        </div>
+        <div id="animations-tools" class="tools" hidden>
+          <label class="video-picker">
+            <span class="visually-hidden">Animation page</span>
+            <select id="animation-select"></select>
+          </label>
+          <a id="animation-open" class="icon-button" target="_blank" rel="noopener" title="Open in a new browser tab">↗</a>
+        </div>
+        <button id="list-toggle" class="icon-button list-toggle" type="button" aria-controls="lesson-nav" aria-expanded="true" title="Hide the day list (L)" aria-label="Hide the day list">☰</button>
+      </div>
+      <div id="video-divider" class="row-divider" role="separator" aria-orientation="horizontal" title="Drag to resize the video, double-click to reset"></div>
+      <nav id="lesson-nav" class="lesson-nav" aria-label="Days">
+        <ol id="lesson-list" class="lesson-list"><li class="lesson-list-status">Loading days…</li></ol>
+      </nav>
+    </section>
+
+    <div id="divider" class="divider" role="separator" aria-orientation="vertical" title="Drag to resize, double-click to reset"></div>
+
+    <section class="panel document-panel" aria-label="Lesson">
+      <div id="document-scroll" class="document-scroll" tabindex="-1">
+        <article id="document" class="document"></article>
+      </div>
+      <div class="bar document-bar">
+        <button id="prev-section" class="icon-button" type="button" title="Previous section (←)" aria-label="Previous section">◀</button>
+        <span id="section-counter" class="section-counter">– / –</span>
+        <button id="next-section" class="icon-button" type="button" title="Next section (→)" aria-label="Next section">▶</button>
+        <label class="section-picker">
+          <span class="visually-hidden">Section</span>
+          <select id="section-select" disabled></select>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="help-dialog" class="help-dialog">
+    <h2>Keyboard shortcuts</h2>
+    <p class="help-note">Play, pause, seek, speed, captions and full screen are in the YouTube player itself.
+    </p>
+    <table>
+      <tbody>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next section of the lesson</td></tr>
+        <tr><td><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next video of this day</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd> <kbd>Space</kbd></td><td>Scroll the lesson</td></tr>
+        <tr><td><kbd>Shift</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Previous / next day</td></tr>
+        <tr><td><kbd>T</kbd></td><td>Next tab on the left: video, code, animations</td></tr>
+        <tr><td><kbd>L</kbd></td><td>Show / hide the day list</td></tr>
+        <tr><td><kbd>S</kbd></td><td>Section sync on / off: opening a video jumps to its section</td></tr>
+        <tr><td><kbd>?</kbd></td><td>This help</td></tr>
+      </tbody>
+    </table>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </dialog>
+</body>
+</html>

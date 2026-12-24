@@ -1,0 +1,196 @@
+{
+  "day01": [
+    {
+      "youtube": "rbHURDt2dcQ",
+      "title": "NVIDIA CUDA Tutorial 2: Basics and a First Kernel",
+      "channel": "Creel",
+      "duration": 1256,
+      "section": "Definitions · Սահմանումներ"
+    },
+    {
+      "youtube": "iE-xGWBQtH0",
+      "title": "Lecture 02 - Data Parallel Programming",
+      "channel": "Programming Massively Parallel Processors",
+      "duration": 4757,
+      "section": "Definitions · Սահմանումներ"
+    }
+  ],
+  "day02": [
+    {
+      "youtube": "kzXjRFL-gjo",
+      "title": "NVIDIA CUDA Tutorial 4: Threads, Thread Blocks and Grids",
+      "channel": "Creel",
+      "duration": 1526,
+      "section": "Visual"
+    },
+    {
+      "youtube": "c8dehGOB8mQ",
+      "title": "Lecture 03 - Multidimensional Grids and Data",
+      "channel": "Programming Massively Parallel Processors",
+      "duration": 4268,
+      "section": "Visual"
+    }
+  ],
+  "day03": [
+    {
+      "youtube": "abNuxwPIOT0",
+      "title": "CUDA Tutorial: GPU Warps and Control Divergence Explained",
+      "channel": "The Mythical Engineer",
+      "duration": 581,
+      "section": "Visual"
+    },
+    {
+      "youtube": "pBQJAwogMoE",
+      "title": "Lecture 04 - GPU Architecture",
+      "channel": "Programming Massively Parallel Processors",
+      "duration": 5037,
+      "section": "Visual"
+    }
+  ],
+  "day04": [
+    {
+      "youtube": "ShT7raBPP8k",
+      "title": "CUDA Crash Course (v2): Pinned Memory",
+      "channel": "Nick",
+      "duration": 325,
+      "section": "Page-Locking: the mechanism behind \"pinned\""
+    },
+    {
+      "youtube": "LGhduZNudDY",
+      "title": "CUDA Crash Course (v2): Unified Memory",
+      "channel": "Nick",
+      "duration": 713,
+      "section": "Mapped (zero-copy) vs. Unified: two ways to skip cudaMemcpy"
+    }
+  ],
+  "day05": [
+    {
+      "youtube": "CZgM3DEBplE",
+      "title": "NVIDIA CUDA Tutorial 9: Bank Conflicts",
+      "channel": "Creel",
+      "duration": 1446,
+      "section": "Visual"
+    },
+    {
+      "youtube": "oJK5CDlkwCs",
+      "title": "NVIDIA CUDA Tutorial 10: Blocking with Shared Memory",
+      "channel": "Creel",
+      "duration": 1256,
+      "section": "Definitions · Սահմանումներ"
+    }
+  ],
+  "day06": [
+    {
+      "youtube": "pyW9St8uM8w",
+      "title": "Asynchrony and CUDA Streams | CUDA C++ Class Part 2",
+      "channel": "NVIDIA Developer",
+      "duration": 2863,
+      "section": "Visual"
+    }
+  ],
+  "day07": [
+    {
+      "youtube": "aNchuoFCgSs",
+      "title": "Lecture 21 - Pinned Memory and Streams",
+      "channel": "Programming Massively Parallel Processors",
+      "duration": 4331,
+      "section": "Visual"
+    }
+  ],
+  "day08": [
+    {
+      "youtube": "g5ZKBH6UQvE",
+      "title": "Lecture 20 - Intra Warp Synchronization",
+      "channel": "Programming Massively Parallel Processors",
+      "duration": 3866,
+      "section": "Visual"
+    },
+    {
+      "youtube": "voFt2e2QXtA",
+      "title": "Lecture 10 - Reduction",
+      "channel": "Programming Massively Parallel Processors",
+      "duration": 4885,
+      "section": "Code Walkthrough"
+    }
+  ],
+  "day09": [
+    {
+      "youtube": "BiYieuVwUbg",
+      "title": "Lecture 13 - Histogram",
+      "channel": "Programming Massively Parallel Processors",
+      "duration": 3959,
+      "section": "Privatization"
+    }
+  ],
+  "day10": [
+    {
+      "youtube": "31ZyYkoClT4",
+      "title": "Lecture 05 - Memory and Tiling",
+      "channel": "Programming Massively Parallel Processors",
+      "duration": 5066,
+      "section": "Visual"
+    },
+    {
+      "youtube": "6AVEPOqJfOk",
+      "title": "Supplementary Lecture - Advanced Optimizations for Matrix Multiplication",
+      "channel": "Programming Massively Parallel Processors",
+      "duration": 4990,
+      "section": "Measuring Matmul: TFLOP/s"
+    }
+  ],
+  "day12": [
+    {
+      "youtube": "0-r99dtmXdw",
+      "title": "Cuda Graphs Explained | Nvidia Cuda | Cuda Education",
+      "channel": "seamlessblend",
+      "duration": 974,
+      "section": "Visual"
+    },
+    {
+      "youtube": "37w9hQb5gME",
+      "title": "Parameterized CUDA Graph Launch in PyTorch: CUDA Graphs Without the Pain - Daniel Galvez, NVIDIA",
+      "channel": "PyTorch Foundation",
+      "duration": 1560,
+      "section": "Visual"
+    }
+  ],
+  "day13": [
+    {
+      "youtube": "SGhfUhlowB4",
+      "title": "Lecture 8: CUDA Performance Checklist",
+      "channel": "GPU MODE",
+      "duration": 4090,
+      "section": "Are You Even Memory-Bound? (%-of-peak)"
+    },
+    {
+      "youtube": "GCkdiHk6fUY",
+      "title": "Memory Analysis with NVIDIA Nsight Compute | CUDA Developer Tools",
+      "channel": "NVIDIA Developer",
+      "duration": 1102,
+      "section": "Visual"
+    }
+  ],
+  "day14": [
+    {
+      "youtube": "sjtoJHYqd4s",
+      "title": "CUDA Tutorial 11: Thrust Library Intro",
+      "channel": "Creel",
+      "duration": 1176,
+      "section": "Thrust"
+    },
+    {
+      "youtube": "-EkWESFwcog",
+      "title": "Calculating Pi on a GPU: CUDA Monte Carlo Simulation | Parallel Computing Ep. 7",
+      "channel": "Jean Michel Sellier",
+      "duration": 832,
+      "section": "Visual"
+    },
+    {
+      "youtube": "R3d_ECmHAiI",
+      "title": "Lecture 22 - Dynamic Parallelism",
+      "channel": "Programming Massively Parallel Processors",
+      "duration": 3707,
+      "section": "Key Concepts"
+    }
+  ]
+}
