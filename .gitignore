@@ -93,3 +93,6 @@ REVIEW_PACKET.md
 # Տպելու պատրաստ տոմսեր
 tickets_ready.md
 make_ready.py
+
+# Temporary folder
+temp/

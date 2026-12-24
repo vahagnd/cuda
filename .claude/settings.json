@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./scripts/**)",
+      "Read(**/*cache*/**)"
+    ]
+  },
+  "model": "opus",
+  "skillOverrides": {
+    "angular-frontend-style": "off",
+    "git-branches-dashboard": "on",
+    "github-issues": "off",
+    "harness-design": "off",
+    "indigo-product-style": "off",
+    "pr-review": "off",
+    "project-presentation": "on",
+    "python-backend-style": "off",
+    "beamer-presentations": "on",
+    "study-app": "on"
+  }
+}
