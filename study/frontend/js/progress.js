@@ -12,6 +12,8 @@
 //   cuda.exam     {"<slug>/<n>": {c, a, s, ok}}     mock exam answers: chosen option, written text, model answer
 //                                                   shown, ok = correct (choice) or self-marked "Got it" (written)
 //   cuda.examLast "<slug>"                          last opened mock exam chapter
+//   cuda.prerequisites ["<topic key>", ...]         prerequisite topics marked "I know this"
+//   cuda.prerequisitesLast "<topic key>"            last opened prerequisite topic
 
 const PREFIX = "cuda";
 const KEY_VIDEOS = `${PREFIX}.videos`;
@@ -26,6 +28,8 @@ const KEY_LIST_HIDDEN = `${PREFIX}.listHidden`;
 const KEY_TAB_ORDER = `${PREFIX}.tabOrder`;
 const KEY_EXAM = `${PREFIX}.exam`;
 const KEY_EXAM_LAST = `${PREFIX}.examLast`;
+const KEY_PREREQUISITES = `${PREFIX}.prerequisites`;
+const KEY_PREREQUISITES_LAST = `${PREFIX}.prerequisitesLast`;
 
 /** Share of a video that counts as watched. */
 export const WATCHED_RATIO = 0.9;
@@ -161,3 +165,15 @@ export function countAnswers(slug, count) {
 
 export const getLastChapter = () => load(KEY_EXAM_LAST, null);
 export const saveLastChapter = (slug) => store(KEY_EXAM_LAST, slug);
+
+// ---------- Prerequisites ----------
+
+export const isTopicKnown = (key) => load(KEY_PREREQUISITES, []).includes(key);
+
+export function setTopicKnown(key, known) {
+  const others = load(KEY_PREREQUISITES, []).filter((other) => other !== key);
+  store(KEY_PREREQUISITES, known ? [...others, key] : others);
+}
+
+export const getLastTopic = () => load(KEY_PREREQUISITES_LAST, null);
+export const saveLastTopic = (key) => store(KEY_PREREQUISITES_LAST, key);

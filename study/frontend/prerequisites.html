@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prerequisites · CUDA Study</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/exam.css">
+  <link rel="stylesheet" href="css/prerequisites.css">
+  <script type="module" src="js/prerequisites.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand"><a href="/" title="Back to the lessons"><img class="brand-icon" src="icon.svg" alt="">CUDA <span>Study</span></a></h1>
+    <nav class="tabs" aria-label="Views">
+      <a id="lessons-tab" class="tab" href="/">Lessons</a>
+      <a id="exam-tab" class="tab" href="exam.html">Mock Exam</a>
+      <a id="prerequisites-tab" class="tab" href="prerequisites.html" aria-current="page">Prerequisites</a>
+    </nav>
+    <span id="known-count" class="lesson-progress"></span>
+    <button id="help-button" class="icon-button" type="button" title="How it works (?)" aria-label="How it works">?</button>
+  </header>
+
+  <main class="exam-layout">
+    <nav class="exam-nav" aria-label="Topics">
+      <ol id="topic-list" class="lesson-list"><li class="lesson-list-status">Loading topics…</li></ol>
+    </nav>
+
+    <section id="topic-main" class="exam-main">
+      <article id="topic" class="exam-sheet" hidden>
+        <header class="chapter-head">
+          <div>
+            <h2 id="topic-title" class="chapter-title"></h2>
+            <p id="topic-meta" class="chapter-meta"></p>
+          </div>
+          <div class="chapter-actions">
+            <button id="known-toggle" class="icon-button mark good" type="button" aria-pressed="false" title="Mark this topic as known (K)">✓ I know this</button>
+          </div>
+        </header>
+
+        <div id="topic-text" class="markup topic-text"></div>
+
+        <section id="checks" aria-labelledby="checks-title">
+          <h3 id="checks-title" class="checks-title">Check yourself</h3>
+          <ol id="check-list" class="question-list"></ol>
+        </section>
+
+        <nav class="chapter-steps" aria-label="Topic steps">
+          <button id="prev-topic" class="icon-button" type="button">◀ <span></span></button>
+          <button id="next-topic" class="icon-button next-step" type="button"><span></span> ▶</button>
+        </nav>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="help-dialog" class="help-dialog">
+    <h2>Prerequisites</h2>
+    <p class="help-note">What to know before starting the course. The course doesn't list prerequisites itself: this page was written for the app from what the lessons use. No CUDA or GPU experience is needed.</p>
+    <ul class="help-list">
+      <li><strong>Must have</strong>: know these before Day 1. <strong>Helpful</strong>: you can learn these along the way,
+        before the days listed under the topic's title.</li>
+      <li>Try the questions first. If you can answer them, mark the topic <em>I know this</em> and move on.</li>
+      <li>The marks are kept in this browser.</li>
+    </ul>
+    <table>
+      <tbody>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next topic</td></tr>
+        <tr><td><kbd>K</kbd></td><td>Mark the topic as known, or clear the mark</td></tr>
+        <tr><td><kbd>?</kbd></td><td>This help</td></tr>
+      </tbody>
+    </table>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </dialog>
+</body>
+</html>

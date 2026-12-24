@@ -11,12 +11,13 @@ from pathlib import Path
 
 import pytest
 from app import app
-from dependencies.services import get_catalog, get_documents, get_exam
+from dependencies.services import get_catalog, get_documents, get_exam, get_prerequisites
 from fastapi.testclient import TestClient
 from services.catalog import CourseCatalog
 from services.course import load_lessons
 from services.documents import DocumentStore
 from services.exam import ExamBank
+from services.prerequisites import PrerequisiteBank
 from settings import StudySettings, study_settings
 
 DAY_1 = """# Day 1: First Steps
@@ -115,10 +116,22 @@ def sample(tmp_path_factory: pytest.TempPathFactory) -> Sample:
             {"type": "open", "question": "Explain", "answer": "Because.", "section": "Second Part"},
         ],
     }
+    prerequisites = [
+        {
+            "key": "bits",
+            "title": "Bits",
+            "level": "must",
+            "text": "Text.",
+            "lessons": ["day01", "nope"],
+            "checks": [{"question": "Q?", "answer": "A."}],
+        },
+        {"key": "floats", "title": "Floats", "level": "helpful", "text": "More."},
+    ]
     settings = {
         "course_dir": course_dir,
         "videos_file": write_text(root / "data" / "videos.json", json.dumps(videos)),
         "exam_file": write_text(root / "data" / "exam_questions.json", json.dumps(questions)),
+        "prerequisites_file": write_text(root / "data" / "prerequisites.json", json.dumps(prerequisites)),
     }
     slugs = ["day01", "day10", "glossary"]
     return Sample(settings=study_settings.model_copy(update=settings), slugs=slugs, keys=slugs, course_dir=course_dir)
@@ -137,6 +150,7 @@ def documents(sample: Sample, catalog: CourseCatalog) -> DocumentStore:
 @pytest.fixture(scope="session")
 def client(sample: Sample, catalog: CourseCatalog, documents: DocumentStore) -> Iterator[TestClient]:
     exam_bank = ExamBank(catalog, sample.settings.exam_file)
+    prerequisite_bank = PrerequisiteBank(catalog, sample.settings.prerequisites_file)
 
     async def get_test_catalog() -> CourseCatalog:
         return catalog
@@ -147,9 +161,13 @@ def client(sample: Sample, catalog: CourseCatalog, documents: DocumentStore) -> 
     async def get_test_exam() -> ExamBank:
         return exam_bank
 
+    async def get_test_prerequisites() -> PrerequisiteBank:
+        return prerequisite_bank
+
     app.dependency_overrides[get_catalog] = get_test_catalog
     app.dependency_overrides[get_documents] = get_test_documents
     app.dependency_overrides[get_exam] = get_test_exam
+    app.dependency_overrides[get_prerequisites] = get_test_prerequisites
     test_client = TestClient(app)
     try:
         yield test_client

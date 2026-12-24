@@ -1,7 +1,7 @@
 """
 Tests on the real course and the app's own data files. After an update of the course, a failure here shows what in
 data/ or services/course.py has to follow.
-Cases: TC-CONTENT-001 to TC-CONTENT-005
+Cases: TC-CONTENT-001 to TC-CONTENT-006
 """
 
 import logging
@@ -12,6 +12,7 @@ from services.catalog import CourseCatalog, get_course_catalog
 from services.course import REFERENCES
 from services.documents import DocumentStore
 from services.exam import ExamBank
+from services.prerequisites import PrerequisiteBank
 from settings import study_settings
 
 pytestmark = [pytest.mark.content]
@@ -80,3 +81,13 @@ def test_tc_content_005_days_with_code(course: CourseCatalog):
     """TC-CONTENT-005: Every day opens the Code tab on its own template."""
     days = [lesson for lesson in course.get_all() if lesson.group == "days"]
     assert all(lesson.code_paths[0].name == "template.cu" for lesson in days)
+
+
+def test_tc_content_006_prerequisites(course: CourseCatalog, caplog: pytest.LogCaptureFixture):
+    """TC-CONTENT-006: Every topic loads, names only existing lessons and has a question; the must-haves come first."""
+    topics = [topic for topic, _ in PrerequisiteBank(course, study_settings.prerequisites_file).get_all()]
+    assert topics
+    assert [record.getMessage() for record in caplog.records if record.levelno >= logging.WARNING] == []
+    assert all(topic.lessons and topic.checks for topic in topics)
+    levels = [topic.level for topic in topics]
+    assert levels == sorted(levels, key=["must", "helpful"].index)

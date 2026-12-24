@@ -28,6 +28,11 @@ export function fetchExamChapter(slug) {
   return getJson(`/api/exam/${encodeURIComponent(slug)}`);
 }
 
+/** What to know before the course: {total, items: [{key, title, level, text, lessons: [{slug, label, name}], checks: [{question, answer}]}]}. */
+export function fetchPrerequisites() {
+  return getJson("/api/prerequisites");
+}
+
 /** One of a day's source files: {number, name, text, html}. */
 export function fetchCode(slug, number) {
   return getJson(`/api/lessons/${encodeURIComponent(slug)}/code/${number}`);

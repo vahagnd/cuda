@@ -7,6 +7,7 @@ from routers import (
     health,
     lessons,
     media,
+    prerequisites,
 )
 
 
@@ -17,6 +18,8 @@ def init_routers(app: FastAPI):  # noqa: ANN201
     app.include_router(media.router)
     # The Mock Exam API (its page, exam.html, is served by the static frontend mount).
     app.include_router(exam.router)
+    # The same for the Prerequisites page, prerequisites.html.
+    app.include_router(prerequisites.router)
 
     # Service
     app.include_router(health.router)

@@ -1,0 +1,22 @@
+/* Prerequisites page (prerequisites.html), on top of app.css and exam.css. */
+
+.lesson-list .topic-group {
+  padding: 10px 8px 4px;
+  color: var(--text-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.topic-meta-link { color: var(--accent); text-decoration: none; }
+.topic-meta-link:hover { text-decoration: underline; }
+
+.topic-text { line-height: 1.65; }
+.topic-text p, .topic-text ul, .topic-text ol, .topic-text pre { margin-bottom: 14px; }
+.topic-text li { margin: 4px 0; }
+.topic-text pre { border: 1px solid var(--border); background: var(--code-bg); }
+
+.checks-title { margin: 28px 0 12px; font-size: 1.1rem; }
+.check-answer { margin-top: 10px; }
+.check-answer summary { color: var(--accent); font-weight: 600; cursor: pointer; }
+.check-answer .markup { margin-top: 8px; }
+.next-step { margin-left: auto; }

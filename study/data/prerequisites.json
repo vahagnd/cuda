@@ -1,0 +1,326 @@
+[
+  {
+    "key": "pointers",
+    "title": "Pointers and arrays",
+    "level": "must",
+    "lessons": [
+      "day01",
+      "day02",
+      "day04",
+      "day05"
+    ],
+    "text": "A **pointer** is a variable that holds a memory address. Kernels receive their data as pointers, so you will see them in every lesson.\n\n```\nint a[4] = {10, 20, 30, 40};\nint *p = a;        // address of a[0]\n*p;                // 10: the value at that address\np[2];              // 30: the same as *(p + 2)\np + 1;             // address of a[1]: one int further, so 4 bytes\n```\n\n- `&x` is the address of `x`, and `*p` is the value `p` points to.\n- Pointer arithmetic moves by **elements**, not bytes. To move by bytes, cast to `char *` first.\n- An array passed to a function becomes a pointer. **The size is lost**, so it is passed separately: `void f(const float *in, float *out, int n)`.\n- `const float *in` means the function only reads through `in`.\n- C++ does not check bounds. Reading `a[4]` above is undefined behaviour: it may crash, or quietly give garbage.\n\n**In CUDA** the CPU and the GPU normally have separate memories. A pointer from `cudaMalloc` is an address on the GPU, and the CPU must not dereference it.",
+    "checks": [
+      {
+        "question": "`float *p` holds the address 1000. What address is `p + 3`?",
+        "answer": "**1012.** A `float` is 4 bytes, so `p + 3` is 3 × 4 = 12 bytes further."
+      },
+      {
+        "question": "Why does this print 8 on a 64-bit machine, and not 400?\n\n```\nvoid f(int a[100]) { printf(\"%zu\", sizeof(a)); }\n```",
+        "answer": "As a parameter, `a` is really an `int *`, and a pointer is 8 bytes. The array's length has to be passed separately."
+      }
+    ]
+  },
+  {
+    "key": "memory",
+    "title": "Allocating memory and copying bytes",
+    "level": "must",
+    "lessons": [
+      "day01",
+      "day04",
+      "day15"
+    ],
+    "text": "Memory whose size is known only while the program runs is allocated by hand, on the **heap**:\n\n```\nfloat *a = (float *)malloc(n * sizeof(float));   // size in bytes\nmemset(a, 0, n * sizeof(float));                 // set every byte to 0\nmemcpy(b, a, n * sizeof(float));                 // to, from, bytes\nfree(a);\n```\n\n- These functions count **bytes**. Forgetting `sizeof` is one of the most common mistakes.\n- Local variables live on the **stack**, which is small (often 8 MB). Large arrays belong on the heap.\n- Every allocation needs exactly one `free`. Forgetting it is a **leak**; using the memory afterwards is a **use after free**.\n- `memset` writes the same value to every **byte**, so in practice it is used to fill with 0.\n- In C++, `std::vector<float> v(n)` allocates and frees by itself, and `v.data()` gives the raw pointer.\n\n**In CUDA** the functions look almost the same: `cudaMalloc`, `cudaMemset`, `cudaMemcpy`, `cudaFree`. They also take sizes in bytes.",
+    "checks": [
+      {
+        "question": "`a` and `b` each hold 1000 floats. What does `memcpy(b, a, 1000)` copy?",
+        "answer": "1000 **bytes**, so only the first 250 floats. It should be `memcpy(b, a, 1000 * sizeof(float))`."
+      },
+      {
+        "question": "What does every element equal after `memset(a, 1, n * sizeof(int))`, where `a` is an `int *`?",
+        "answer": "**16843009**, not 1. Every byte becomes `0x01`, so each 4-byte `int` is `0x01010101`."
+      }
+    ]
+  },
+  {
+    "key": "cpp",
+    "title": "The C++ you will meet",
+    "level": "must",
+    "lessons": [
+      "day01",
+      "day02",
+      "day05",
+      "day11"
+    ],
+    "text": "You don't need modern C++ in depth. These parts are enough to read the course's code:\n\n- **Fixed-size types**: `uint8_t` / `unsigned char` (0 to 255, one pixel value), `int` (32 bits), `uint32_t`, `size_t` (sizes, 64 bits).\n- **Struct**: a few values under one name. CUDA's `blockIdx.x` is a struct field.\n- **Macro**: text replaced before compiling. The course wraps every call in one, `CUDA_CHECK(...)`, to catch errors.\n- **Template**: one function for many types, with the type in angle brackets.\n- **Reference** `int &x`: another name for the same variable.\n- **Cast**: `(float)i` or `static_cast<float>(i)` converts a value; `reinterpret_cast<char *>(p)` treats the same address as another type.\n\n```\n#define TILE 16                      // macro: TILE becomes 16\n\nstruct Size { int width, height; };  // use: Size s{640, 480}; s.width\n\ntemplate <typename T>\nT add(T a, T b) { return a + b; }    // use: add<float>(1.5f, 2.0f)\n```\n\n**Integer division rounds down** (for positive numbers): `7 / 2` is 3. To round up, use `(n + k - 1) / k`. You will need it to find how many blocks of `k` threads cover `n` elements.\n\n**In CUDA** most of this is ordinary C++ with a few additions: `__global__` marks a function that runs on the GPU, and `f<<<blocks, threads>>>(...)` starts it.",
+    "checks": [
+      {
+        "question": "Each block handles 256 elements. How many blocks do you need for 1000 elements, and which expression gives it?",
+        "answer": "**4.** `(1000 + 256 - 1) / 256` is `1255 / 256`, which is 4. Plain `1000 / 256` gives 3 and would miss the last 232 elements."
+      },
+      {
+        "question": "What is wrong with `#define SQUARE(x) x * x` when it is used as `SQUARE(a + 1)`?",
+        "answer": "A macro is plain text replacement, so it becomes `a + 1 * a + 1`, which is `2a + 1`. Use parentheses: `#define SQUARE(x) ((x) * (x))`."
+      }
+    ]
+  },
+  {
+    "key": "indexing",
+    "title": "2D data in 1D memory",
+    "level": "must",
+    "lessons": [
+      "day02",
+      "day05",
+      "day10",
+      "day11",
+      "day12"
+    ],
+    "text": "Memory is one long line of bytes. A matrix or an image is stored **row by row**, and you compute the position yourself:\n\n```\nindex = row * width + col\n\nrow = index / width      // and back\ncol = index % width\n```\n\nFor a matrix with 3 columns, element (1, 2) is at 1 × 3 + 2 = 5:\n\n```\n(0,0) (0,1) (0,2) (1,0) (1,1) (1,2)\n  0     1     2     3     4     5\n```\n\n- Neighbours in a **row** are next to each other in memory. Neighbours in a **column** are `width` elements apart.\n- This order is called **row-major**, and it is what C and C++ use.\n- Rows often have unused bytes at the end, so that each row starts at a convenient address. The distance between the starts of two rows, **in bytes**, is called the **pitch** or **step**:\n\n```\nconst float *row_start = (const float *)((const char *)data + row * step);\nfloat value = row_start[col];\n```\n\n**In CUDA** almost every kernel turns its thread's number into such an index. `cudaMallocPitch` and OpenCV's `GpuMat` give you rows with a pitch.",
+    "checks": [
+      {
+        "question": "An image is 640 pixels wide, with no unused bytes. Which row and column is pixel number 2000?",
+        "answer": "**Row 3, column 80.** 2000 / 640 = 3, and 2000 % 640 = 80. Check: 3 × 640 + 80 = 2000."
+      },
+      {
+        "question": "Write a loop that transposes an `h` × `w` matrix `in` into `out`. Both are flat arrays.",
+        "answer": "```\nfor (int r = 0; r < h; ++r)\n    for (int c = 0; c < w; ++c)\n        out[c * h + r] = in[r * w + c];\n```\n\nThe result has `h` columns, so its rows are `h` elements long."
+      }
+    ]
+  },
+  {
+    "key": "bits",
+    "title": "Bits, binary and hex",
+    "level": "must",
+    "lessons": [
+      "day05",
+      "day08",
+      "day09",
+      "day10"
+    ],
+    "text": "An integer is a row of bits. Bit 0 is the rightmost one, and bit `k` is worth 2^{k}. One **hex** digit is exactly 4 bits: `0xF` is `1111`, and `0xFFFFFFFF` is 32 ones.\n\n- `a & b`: 1 where **both** are 1. Used to keep some bits.\n- `a | b`: 1 where **at least one** is 1. Used to set bits.\n- `a ^ b`: 1 where they **differ**. Used to flip or compare bits.\n- `~a`: every bit flipped.\n- `a << k`: move left, the same as × 2^{k}. `a >> k`: move right, the same as / 2^{k} for unsigned numbers.\n\nA **mask** is a number used as a set of yes/no flags, one per bit:\n\n```\nmask |= 1u << k;           // set bit k\nmask &= ~(1u << k);        // clear bit k\nbool on = (mask >> k) & 1; // read bit k\n```\n\nFor powers of two there are shortcuts: `x % 32` is `x & 31`, and `x / 32` is `x >> 5` (for unsigned `x`).\n\n**In CUDA** threads run in groups of 32 called **warps**, and a 32-bit mask says which of them take part. `__popc(x)` counts the ones in `x`.",
+    "checks": [
+      {
+        "question": "What are `0xC & 0xA`, `0xC | 0xA` and `0xC ^ 0xA`?",
+        "answer": "`0xC` is `1100` and `0xA` is `1010`, so:\n\n- `&` gives `1000` = `0x8`\n- `|` gives `1110` = `0xE`\n- `^` gives `0110` = `0x6`"
+      },
+      {
+        "question": "Count the ones in an `unsigned int` without a library function.",
+        "answer": "```\nint count = 0;\nwhile (x) {\n    count += x & 1;\n    x >>= 1;\n}\n```"
+      },
+      {
+        "question": "How do you count the positions where two 32-bit numbers `a` and `b` differ?",
+        "answer": "Count the ones in `a ^ b`, because XOR is 1 exactly where the bits differ. This is the **Hamming distance**, used on Day 10."
+      }
+    ]
+  },
+  {
+    "key": "command-line",
+    "title": "Command line and compiling",
+    "level": "must",
+    "lessons": [
+      "day01",
+      "overview"
+    ],
+    "text": "You should be able to move between folders, compile a program and run it:\n\n```\ncd day01\nnvcc -arch=sm_75 template.cu -o day01\n./day01\n```\n\n`nvcc` is CUDA's compiler. It is used like `g++`: source files, options, then `-o` and the program's name. `-arch=sm_75` says which GPU generation to compile for.\n\nThere are two steps, and the kind of error tells you which one failed:\n\n- **Compiling** turns each source file into machine code. Errors name a file and a line: `template.cu(24): error: ...`. Fix the **first** one first; the others often follow from it.\n- **Linking** joins the pieces and the libraries. `undefined reference to ...` means a function was declared but its code was not found, usually because a library is missing (`-l<name>`).\n\nUseful to know:\n\n- `#include \"x.h\"` looks near the source file first; `#include <x.h>` looks in the system folders.\n- `-I<folder>` adds a folder for headers, `-L<folder>` one for libraries, and `-O2` turns on optimization.\n- Arguments after the program's name reach `main(int argc, char **argv)`: `./day05 photo.png`.",
+    "checks": [
+      {
+        "question": "You get `undefined reference to 'cv::imread'`. Is your code wrong?",
+        "answer": "Probably not: it compiled. The **linker** can't find OpenCV's code, so the library options are missing. The course's templates add them with:\n\n```\n`pkg-config --cflags --libs opencv4`\n```"
+      },
+      {
+        "question": "In `./day05 photo.png`, what are `argc` and `argv[1]`?",
+        "answer": "`argc` is 2 and `argv[1]` is `\"photo.png\"`. `argv[0]` is the program itself."
+      }
+    ]
+  },
+  {
+    "key": "setup",
+    "title": "A GPU to run on",
+    "level": "must",
+    "lessons": [
+      "overview",
+      "day01",
+      "day05"
+    ],
+    "text": "CUDA programs need an **NVIDIA GPU**. A Mac or a computer with an AMD or Intel GPU can't run them, but you can use **Google Colab**: a notebook in the browser with a free NVIDIA GPU. The course has its own notebook, linked in the Course Overview.\n\n1. Open the notebook and choose **Runtime → Change runtime type → GPU**.\n2. Check that you got one: run `!nvidia-smi` and `!nvcc --version` in a cell.\n3. Compile and run in a cell. A line that starts with `!` is a shell command:\n\n```\n!nvcc -arch=sm_75 template.cu -o day01 && ./day01\n```\n\nTwo things to plan for:\n\n- **Files disappear** when the session ends. Keep your work in Google Drive or on GitHub.\n- **From Day 5** the templates use OpenCV built with CUDA, which Colab doesn't have. Either build it there (slow), or replace the image with an array you fill yourself.",
+    "checks": [
+      {
+        "question": "What do `nvidia-smi` and `nvcc --version` each tell you?",
+        "answer": "`nvidia-smi` shows the GPU, its memory and its driver. `nvcc --version` shows the installed CUDA compiler. You need both: a GPU to run on, and the compiler to build with."
+      }
+    ]
+  },
+  {
+    "key": "floats",
+    "title": "Floating-point numbers",
+    "level": "helpful",
+    "lessons": [
+      "day01",
+      "day10",
+      "day13",
+      "day14"
+    ],
+    "text": "A `float` has 32 bits and about **7** significant decimal digits. A `double` has 64 bits and about **16**. Most results are rounded, so floating-point math is not exact:\n\n- `0.1 + 0.2 == 0.3` is **false**. Compare with a tolerance: `fabs(a - b) < 1e-6`, scaled to the size of the numbers.\n- Adding a small number to a big one can lose the small one: `16777216.0f + 1.0f` is still `16777216.0f`.\n- **The order matters**: `(a + b) + c` can differ from `a + (b + c)`.\n\nWrite `1.5f` for a `float`. A plain `1.5` is a `double`, and it turns the whole expression into `double`.\n\n**In CUDA** thousands of threads add numbers in a different order than a CPU loop does, so the last digits of a sum may differ. That is not a bug. Most consumer GPUs are also far slower with `double` than with `float`, so a forgotten `f` can cost speed.",
+    "checks": [
+      {
+        "question": "Your GPU sum of a million floats is 499999.94 and the CPU gives 500000.06. Is the kernel broken?",
+        "answer": "Not necessarily. The two add in a different order, so they round differently. Compare with a relative tolerance, or against a sum computed in `double`."
+      }
+    ]
+  },
+  {
+    "key": "hardware",
+    "title": "CPU, cache, latency and bandwidth",
+    "level": "helpful",
+    "lessons": [
+      "day03",
+      "day04",
+      "day05",
+      "day13"
+    ],
+    "text": "Processors compute much faster than memory delivers data. To hide this, there are several levels of memory: the closer to the processor, the **smaller and faster**.\n\n- **Registers**: inside the core, available at once.\n- **Cache** (L1, L2, ...): about 1 to 10 ns away. Keeps copies of recently used data.\n- **RAM**: about 100 ns away. Large.\n\nTwo different words for speed:\n\n- **Latency**: how long **one** request takes (ns).\n- **Bandwidth**: how much data arrives **per second** (GB/s). A lorry full of disks has high bandwidth and terrible latency.\n\nA cache loads a whole **line** at a time, 64 bytes on most CPUs, which is 16 floats. Reading neighbours is therefore cheap, because they are already there. Jumping around memory wastes most of every line.\n\nA core also works like an assembly line, or **pipeline**: it starts a new instruction before the previous one has finished. An `if` can interrupt that flow.\n\n**In CUDA** the main trade is this: a CPU spends its chip area on making **one** thread fast, and a GPU on running **thousands** of slower threads. While some wait for memory, others compute.",
+    "checks": [
+      {
+        "question": "You sum a large row-major matrix. Why is it faster to go row by row than column by column?",
+        "answer": "Row by row, the next elements are in the cache line that was just loaded: one load from memory per 16 floats. Column by column, each step jumps a whole row, so almost every element needs a new line."
+      },
+      {
+        "question": "A full HD colour image is 1920 × 1080 × 3 bytes. About how long does it take to copy at 12 GB/s?",
+        "answer": "About **0.5 ms**: 6 220 800 bytes / 12 000 000 000 bytes per second ≈ 0.00052 s."
+      }
+    ]
+  },
+  {
+    "key": "virtual-memory",
+    "title": "Virtual memory and pages",
+    "level": "helpful",
+    "lessons": [
+      "day04",
+      "day15"
+    ],
+    "text": "The addresses in your program are **virtual**. The operating system maps them to **physical** addresses, the real places in RAM.\n\n- The mapping works in blocks called **pages**, usually 4 KB.\n- The **page table** stores which virtual page is in which physical page.\n- The system may move a page, or write it to disk (**swapping**) when RAM is full. Your pointer stays the same; only the mapping changes.\n- Touching a page that is not in RAM causes a **page fault**: the system stops the program, brings the page in, and continues.\n\nA **page-locked** or **pinned** page is one the system has promised not to move or swap out.\n\n**In CUDA** this explains Day 4. The GPU copies data by **DMA**: it reads RAM directly, without the CPU, using physical addresses. The page must not move during the copy, so it has to be pinned. Unified memory uses page faults to move data between the CPU and the GPU when it is needed.",
+    "checks": [
+      {
+        "question": "Why can't a device safely read an ordinary (not pinned) page by its physical address?",
+        "answer": "The operating system may move the page or swap it out at any moment. The device would then read whatever is at the old address now."
+      },
+      {
+        "question": "Why not pin all memory, then?",
+        "answer": "Pinned pages can't be swapped out, so the system has less RAM left for everything else, and the whole computer can slow down."
+      }
+    ]
+  },
+  {
+    "key": "parallelism",
+    "title": "Threads, races and synchronization",
+    "level": "helpful",
+    "lessons": [
+      "day01",
+      "day03",
+      "day05",
+      "day06",
+      "day09"
+    ],
+    "text": "A **thread** is one sequence of instructions. Several threads run at the same time and share memory, in **no guaranteed order**.\n\n**Race condition**: two threads use the same memory at the same time, and at least one writes. Even `sum += x` is three steps, read, add and write, so an update can get lost:\n\n```\nsum = 5\nthread A reads 5\nthread B reads 5\nthread A writes 5 + 1 = 6\nthread B writes 5 + 1 = 6      // should be 7\n```\n\nThe usual tools:\n\n- **Atomic operation**: read, add and write as one step that can't be interrupted. Correct, but slow when many threads want the same address.\n- **Barrier**: everyone waits until all have arrived. It separates \"all have written\" from \"now read\".\n- **Private copies**: each thread keeps its own partial result, and they are combined at the end. Often the fastest.\n\n**Deadlock**: threads wait for something that never happens, for example a barrier that one thread skips.\n\n**Asynchronous** call: it returns at once, and the work goes on in the background. You must wait for it before using the result.\n\n**In CUDA** these are atomics (`atomicAdd`), `__syncthreads()`, and privatization. Starting a kernel is asynchronous.",
+    "checks": [
+      {
+        "question": "1000 threads each run `count += 1` once on a shared variable that starts at 0. What can the result be?",
+        "answer": "Anything from **1 to 1000**, because updates can get lost. With an atomic add it is always 1000."
+      },
+      {
+        "question": "What is wrong with a barrier inside `if (id % 2 == 0) { ... }`, when the barrier waits for all threads?",
+        "answer": "Only the even threads reach it. They wait for the odd ones, which never come: a deadlock. On a GPU this is officially undefined behaviour."
+      },
+      {
+        "question": "Every thread writes only to its own element, `out[id] = in[id] * 2`. Is that a race?",
+        "answer": "No. No two threads touch the same element of `out`, and `in` is only read. This is the ideal kind of work for a GPU."
+      }
+    ]
+  },
+  {
+    "key": "algorithms",
+    "title": "Big-O, reduction and scan",
+    "level": "helpful",
+    "lessons": [
+      "day08",
+      "day09",
+      "day12",
+      "day14"
+    ],
+    "text": "**Big-O** says how the work grows with the input: O(n) doubles when `n` doubles, O(n²) becomes 4 times larger, and O(log n) grows by just one step.\n\nThree patterns appear again and again in the course:\n\n**Reduction**: many values become one, such as a sum or a maximum. In parallel, add in pairs, then pairs of pairs. 32 values need only 5 rounds, because log₂ 32 = 5:\n\n```\n3   1   4   1\n  4       5\n      9\n```\n\n**Scan** (prefix sum): every position gets the sum so far.\n\n```\ninput       3  1  4  1\ninclusive   3  4  8  9     // with the element itself\nexclusive   0  3  4  8     // only what comes before it\n```\n\n**Compaction**: keep only some elements, with no gaps. Write 1 for \"keep\" and 0 for \"drop\". The **exclusive scan** of these flags is each kept element's new position:\n\n```\nvalues      7  2  9  8  1\nkeep > 5    1  0  1  1  0\nscan        0  1  1  2  3\nresult      7  9  8\n```\n\nA **histogram** counts how many times each value occurs. In parallel it needs care, because many threads update the same counter.",
+    "checks": [
+      {
+        "question": "How many rounds does a pairwise sum of 1024 numbers take?",
+        "answer": "**10**, because 2^{10} = 1024. The total number of additions is still 1023; they just run at the same time."
+      },
+      {
+        "question": "Find the inclusive and exclusive scan of `2 0 5 1`.",
+        "answer": "Inclusive: `2 2 7 8`. Exclusive: `0 2 2 7`."
+      }
+    ]
+  },
+  {
+    "key": "matrices",
+    "title": "Matrix multiplication",
+    "level": "helpful",
+    "lessons": [
+      "day10",
+      "day12"
+    ],
+    "text": "To get element (i, j) of C = A × B, take **row i of A** and **column j of B**, multiply them pair by pair and add up:\n\n```\nfor (int i = 0; i < n; ++i)\n    for (int j = 0; j < n; ++j) {\n        float sum = 0.0f;\n        for (int k = 0; k < n; ++k)\n            sum += A[i * n + k] * B[k * n + j];\n        C[i * n + j] = sum;\n    }\n```\n\n- The sizes must fit: (m × **k**) times (**k** × n) gives (m × n).\n- For n × n matrices that is n³ multiplications and n³ additions, so about **2n³** operations.\n- Every element of C can be computed **independently**, which makes this a good fit for a GPU.\n- `B` is read down a column, which is the slow direction in memory. **Tiling** fixes that: work on small square pieces that fit into fast memory.\n\nThe **transpose** swaps rows and columns: element (i, j) moves to (j, i).",
+    "checks": [
+      {
+        "question": "Multiply:\n\n```\n1 2       5 6\n3 4   ×   7 8\n```",
+        "answer": "```\n1·5 + 2·7   1·6 + 2·8       19 22\n3·5 + 4·7   3·6 + 4·8   =   43 50\n```"
+      },
+      {
+        "question": "How many operations does a 1024 × 1024 multiplication take, and how long is that at 1 TFLOP/s?",
+        "answer": "2 × 1024³ ≈ **2.15 billion**. 1 TFLOP/s is 10^{12} operations per second, so about **2.1 ms**."
+      }
+    ]
+  },
+  {
+    "key": "images",
+    "title": "Images and OpenCV",
+    "level": "helpful",
+    "lessons": [
+      "day05",
+      "day07",
+      "day09",
+      "day11",
+      "day12"
+    ],
+    "text": "A **grayscale** image is a 2D array of numbers from 0 (black) to 255 (white), one byte per pixel. A **colour** image has three values per pixel. OpenCV stores them in the order **B, G, R**.\n\nOperations you will meet:\n\n- **Threshold**: pixels above a limit become 255, the others 0. Each pixel is independent.\n- **Filter** (convolution): the new pixel is a weighted sum of its neighbours. Equal weights give a **box blur**, and a bell-shaped set gives a **Gaussian blur**.\n- **Sobel**: a filter that shows how fast the brightness changes, so it finds edges.\n- **Histogram**: how many pixels have each of the 256 values.\n\nA 3 × 3 box blur of one pixel:\n\n```\nint sum = 0;\nfor (int dy = -1; dy <= 1; ++dy)\n    for (int dx = -1; dx <= 1; ++dx)\n        sum += in[(y + dy) * w + (x + dx)];\nout[y * w + x] = sum / 9;\n```\n\nAt the **border** some neighbours don't exist. The usual fix is to clamp the coordinates to the nearest valid pixel.\n\nIn OpenCV, `cv::Mat` is an image in CPU memory and `cv::cuda::GpuMat` one in GPU memory. `cv::imread` loads a file, and `mat.data`, `mat.step`, `mat.rows` and `mat.cols` give what a kernel needs. `step` is the row's length **in bytes**.",
+    "checks": [
+      {
+        "question": "Why does a blur need separate input and output images?",
+        "answer": "Each result needs the **original** neighbours. Written in place, later pixels would read values that are already blurred, and in parallel the result would also depend on the timing."
+      },
+      {
+        "question": "Where is the green value of pixel (row `y`, column `x`) in an 8-bit colour `cv::Mat`?",
+        "answer": "At `mat.data[y * mat.step + x * 3 + 1]`: three bytes per pixel, in the order B, G, R."
+      }
+    ]
+  },
+  {
+    "key": "performance",
+    "title": "Measuring speed",
+    "level": "helpful",
+    "lessons": [
+      "day06",
+      "day10",
+      "day13"
+    ],
+    "text": "- **Speedup** = old time / new time. From 80 ms to 10 ms is 8×.\n- **Throughput** = work / time, for example GB/s or FLOP/s (floating-point operations per second). Giga is 10^{9}, tera is 10^{12}.\n- **Amdahl's law**: the part you don't speed up sets the limit. If a fraction `p` of the time becomes `s` times faster:\n\n```\nspeedup = 1 / ((1 - p) + p / s)\n```\n\nHow to measure honestly:\n\n- Do a **warm-up** run first and don't count it: the first call includes one-time setup.\n- Repeat many times and use the average or the median.\n- Check the result is **correct** before you talk about its speed.\n- Compile with optimization, or the comparison with the CPU is unfair.\n\n**In CUDA** starting a kernel returns at once. If you stop the clock without waiting for the GPU, you measure only the launch. Copying data to and from the GPU also takes time, and it can cost more than the kernel saves.",
+    "checks": [
+      {
+        "question": "90% of a program's time becomes 10 times faster. What is the total speedup?",
+        "answer": "1 / (0.1 + 0.9 / 10) = 1 / 0.19 ≈ **5.3×**. Even with an infinitely fast GPU it could not pass 10×."
+      },
+      {
+        "question": "A kernel on a huge array \"takes\" 0.01 ms when timed with a CPU clock around the launch. What probably happened?",
+        "answer": "The timer stopped before the GPU finished, because the launch is asynchronous. Wait first, with `cudaDeviceSynchronize()`, or time with CUDA events (Day 6)."
+      }
+    ]
+  }
+]

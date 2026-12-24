@@ -58,6 +58,8 @@ html, body { height: 100%; margin: 0; }
 body {
   display: grid;
   grid-template-rows: auto 1fr;
+  /* The page never gets wider than the window: the top bar's progress text is cut instead. */
+  grid-template-columns: minmax(0, 1fr);
   height: 100dvh;
   background: var(--bg);
   color: var(--text);
@@ -102,12 +104,15 @@ button, select { font: inherit; color: inherit; }
 }
 
 .lesson-progress {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--text-2);
   font-size: 0.9rem;
   white-space: nowrap;
 }
 
-.topbar .icon-button { margin-left: auto; }
+.topbar .icon-button { flex-shrink: 0; margin-left: auto; }
 
 /* View tabs (every page): "Lessons" | "Mock Exam". Each tab follows the current day. The active one
    carries aria-current="page" and is underlined on the top bar's bottom border. */
@@ -506,4 +511,9 @@ kbd {
   .lesson-nav { flex: none; max-height: 40vh; }
   .video-panel.list-hidden .video-stage { flex: none; max-height: 58dvh; aspect-ratio: 16 / 9; }
   .document-panel { height: 100dvh; }
+}
+
+/* Too narrow for every tab: the strip scrolls sideways. */
+@media (max-width: 600px) {
+  .tabs { flex-shrink: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 }

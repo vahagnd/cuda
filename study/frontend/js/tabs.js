@@ -1,7 +1,9 @@
-// The view tabs in the top bar of every page: Lessons | Mock Exam.
+// The view tabs in the top bar of every page: Lessons | Mock Exam | Prerequisites.
 // Each tab is a plain link to its page. setTabsLesson(slug) points the other pages' tabs at the same day:
 // the lessons at /#/<slug> (the day's remembered video and reading position), the other pages at <page>#/<slug> when that
 // day has a chapter there, otherwise at the plain page, which reopens its last chapter.
+//
+// The Prerequisites page has no days: its tab is always the plain page, and it leaves the other tabs as they are.
 //
 // The tabs can be reordered: drag one along the strip (the browser's own drag and drop), or focus one and press
 // Alt+Shift+← / →. The order is saved (progress.js, "cuda.tabOrder") and applied on every page as soon as

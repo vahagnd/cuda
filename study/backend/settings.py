@@ -26,10 +26,12 @@ class StudySettings(BaseSettings):
     course_dir: Path = REPO_DIR
     # Lesson videos: {"<lesson key>": [{"youtube": "<id or URL>", "title": ..., ...}]}.
     videos_file: Path = DATA_DIR / "videos.json"
-    # The main video channels (see CLAUDE.md). Videos from any other channel are marked; with none, nothing is.
+    # The main video channels (see AGENTS.md). Videos from any other channel are marked; with none, nothing is.
     main_channels: tuple[str, ...] = ()
     # Mock exam: practice questions per lesson: {"<lesson key>": [{"type": "choice" | "open", ...}]}.
     exam_file: Path = DATA_DIR / "exam_questions.json"
+    # What to know before the course: [{"key": ..., "title": ..., "level": "must" | "helpful", ...}].
+    prerequisites_file: Path = DATA_DIR / "prerequisites.json"
     frontend_dir: Path = STUDY_DIR / "frontend"
     host: str = "127.0.0.1"
     port: int = 8003

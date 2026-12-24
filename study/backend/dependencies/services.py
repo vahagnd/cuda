@@ -6,6 +6,7 @@ from fastapi.params import Depends
 from services.catalog import CourseCatalog, get_course_catalog
 from services.documents import DocumentStore, get_document_store
 from services.exam import ExamBank, get_exam_bank
+from services.prerequisites import PrerequisiteBank, get_prerequisite_bank
 
 
 async def get_catalog() -> CourseCatalog:
@@ -56,4 +57,21 @@ async def get_exam() -> ExamBank:
 ExamBankDependency = Annotated[
     ExamBank,
     Depends(get_exam),
+]
+
+
+async def get_prerequisites() -> PrerequisiteBank:
+    """Provide the prerequisite topics.
+
+    Returns
+    -------
+    PrerequisiteBank
+        The shared list of topics to know before the course.
+    """
+    return get_prerequisite_bank()
+
+
+PrerequisiteBankDependency = Annotated[
+    PrerequisiteBank,
+    Depends(get_prerequisites),
 ]

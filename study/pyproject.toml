@@ -89,4 +89,5 @@ markers = [
     "app",
     "youtube",
     "exam",
+    "prerequisites",
 ]

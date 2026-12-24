@@ -30,9 +30,11 @@ def test_tc_app_003_tabs(client: TestClient):
     """TC-APP-003: Every page has the same tabs (or none, without other pages)."""
     pages = ["/"]
     pages.append("/exam.html")
+    pages.append("/prerequisites.html")
     tabs = []
     tabs.append('id="lessons-tab"')
     tabs.append('id="exam-tab"')
+    tabs.append('id="prerequisites-tab"')
     for page in pages:
         text = client.get(page).text
         for tab in tabs:

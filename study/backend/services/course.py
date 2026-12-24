@@ -1,7 +1,7 @@
 """The course's lessons: the 15 days, then the reference documents.
 
 This is the course-specific part of the catalog: ``load_lessons`` returns every lesson in course order. The rest of
-the app only uses the ``LessonEntry`` fields (see ``services/entries.py``). The rules are written down in CLAUDE.md.
+the app only uses the ``LessonEntry`` fields (see ``services/entries.py``). The rules are written down in AGENTS.md.
 """
 
 import logging
