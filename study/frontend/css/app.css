@@ -94,6 +94,13 @@ button, select { font: inherit; color: inherit; }
 
 .brand span { color: var(--accent); }
 
+.brand-icon {
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  vertical-align: -5px;
+}
+
 .lesson-progress {
   color: var(--text-2);
   font-size: 0.9rem;

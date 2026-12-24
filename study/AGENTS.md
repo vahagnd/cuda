@@ -53,6 +53,7 @@ study/
 ├── frontend/                # served as static files; no build step
 │   ├── index.html
 │   ├── exam.html            # Mock Exam page (a static file, like index.html)
+│   ├── icon.svg             # GPU chip: the brand icon, and the tab icon of index.html
 │   ├── css/app.css          # exam.css adds the other pages on top of it
 │   └── js/                  # native ES modules
 │       ├── main.js          # wiring, URL hash, day and video switching
